@@ -32,8 +32,8 @@ Firmware_Diy() {
 			cp -a /tmp/openclash-src/luci-app-openclash package/luci-app-openclash
 			rm -rf /tmp/openclash-src
 
-			# 将 OpenClash Meta 内核预置进固件
-			ClashDL x86_64 meta
+			# 将 OpenClash Meta 内核预置进固件（core 分支现用 clash-linux-amd64.tar.gz）
+			ClashDL amd64 meta
 
 			# luci-app-harbor-file: https://github.com/destan19/luci-app-harbor-file
 			cd ${WORK}
@@ -50,6 +50,7 @@ Firmware_Diy() {
 			sed -i 's|/luci-static/bootstrap|/luci-static/argon|g' feeds/luci/modules/luci-base/root/etc/config/luci
 
 			# 默认网络：LAN 192.168.9.1/24、WAN(eth1=物理网口1) PPPoE、关闭 LAN IPv6
+			mkdir -p ${BASE_FILES}/etc/config
 			cat > ${BASE_FILES}/etc/config/network <<'NETWORK_EOF'
 config interface 'loopback'
 	option device 'lo'
