@@ -10,6 +10,9 @@
 | 在线更新固件 | `AutoBuild_Features=true` → `Hyy2001X/AutoBuild-Packages` 的 `autoupdate` + `luci-app-autoupdate` |
 | AdGuardHome | `https://github.com/qyv1exyiq8/luci-app-adguardhome`（master） |
 | OpenClash | `https://github.com/vernesong/OpenClash`（master，并预置 `clash_meta` 内核） |
+| 界面与语言 | LuCI + 简体中文（`CONFIG_LUCI_LANG_zh_Hans=y`、`luci-i18n-*-zh-cn`） |
+| 主题 | `luci-theme-argon`（`https://github.com/jerrykuku/luci-theme-argon` master，已设为默认 `/luci-static/argon`） |
+| IPv6 | `CONFIG_IPV6=y`、`odhcpd-ipv6only`、`odhcp6c`、`luci-proto-ipv6`、`6in4`/`6rd`/`6to4` |
 
 ## 编译
 
