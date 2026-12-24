@@ -49,7 +49,7 @@ Firmware_Diy() {
 			sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
 			sed -i 's|/luci-static/bootstrap|/luci-static/argon|g' feeds/luci/modules/luci-base/root/etc/config/luci
 
-			# 默认网络：LAN 192.168.9.1/24、WAN(eth0=物理网口1) PPPoE、关闭 LAN IPv6
+			# 默认网络：LAN 192.168.9.1/24、WAN(eth1=物理网口1) PPPoE、关闭 LAN IPv6
 			cat > ${BASE_FILES}/etc/config/network <<'NETWORK_EOF'
 config interface 'loopback'
 	option device 'lo'
@@ -71,12 +71,12 @@ config interface 'lan'
 	option netmask '255.255.255.0'
 	option ipv6 '0'
 
-config device 'eth0_dev'
-	option name 'eth0'
+config device 'eth1_dev'
+	option name 'eth1'
 	option ipv6 '0'
 
 config interface 'wan'
-	option device 'eth0'
+	option device 'eth1'
 	option proto 'pppoe'
 	option username '039605681396'
 	option password '123456'
@@ -127,7 +127,7 @@ config odhcpd 'odhcpd'
 	option loglevel '4'
 DHCP_EOF
 
-			# 首次开机自动检测除 eth0 外的物理网口并加入 br-lan
+			# 首次开机自动检测除 eth1 外的物理网口并加入 br-lan
 			cat > ${BASE_FILES}/etc/uci-defaults/99-custom-lan-ports <<'UCI_EOF'
 #!/bin/sh
 [ -f /etc/config/network ] || exit 0
@@ -136,7 +136,7 @@ lan_ports=""
 for dev in /sys/class/net/eth*; do
 	[ -d "$dev" ] || continue
 	p="$(basename "$dev")"
-	[ "$p" = "eth0" ] && continue
+	[ "$p" = "eth1" ] && continue
 	[ -L "$dev/device" ] || continue
 	lan_ports="$lan_ports $p"
 done
@@ -153,7 +153,7 @@ uci -q set network.lan.ipaddr='192.168.9.1/24'
 uci -q delete network.lan.ip6assign
 uci -q set network.lan.ipv6='0'
 uci -q set network.br_lan.ipv6='0'
-uci -q set network.wan.device='eth0'
+uci -q set network.wan.device='eth1'
 uci -q set network.wan.proto='pppoe'
 uci -q set network.wan.username='039605681396'
 uci -q set network.wan.password='123456'
