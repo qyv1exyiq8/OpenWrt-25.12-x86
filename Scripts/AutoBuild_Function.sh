@@ -379,11 +379,15 @@ Process_Fw_Core() {
 				Fw=${Fw/FORMAT/${Fw_Format}}
 				if [[ $1 =~ efi ]]
 				then
-					Fw=${Fw/.img.gz/-EFI.img.gz}
-					Fw=${Fw/.img/-EFI.img}
+					Fw_Tag=EFI
 				else
-					Fw=${Fw/.img.gz/-BIOS.img.gz}
-					Fw=${Fw/.img/-BIOS.img}
+					Fw_Tag=BIOS
+				fi
+				if [[ ${Fw} == *.img.gz ]]
+				then
+					Fw=${Fw/.img.gz/-${Fw_Tag}.img.gz}
+				else
+					Fw=${Fw/.img/-${Fw_Tag}.img}
 				fi
 				if [[ -f $1 ]]
 				then
