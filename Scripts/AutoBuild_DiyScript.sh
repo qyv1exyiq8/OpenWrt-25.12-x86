@@ -34,6 +34,14 @@ Firmware_Diy() {
 
 			# 将 OpenClash Meta 内核预置进固件
 			ClashDL x86_64 meta
+
+			# luci-theme-argon 主题并设为默认
+			cd ${WORK}
+			git clone --depth 1 -b master https://github.com/jerrykuku/luci-theme-argon /tmp/argon-src
+			cp -a /tmp/argon-src package/luci-theme-argon
+			rm -rf /tmp/argon-src
+			sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
+			sed -i 's|/luci-static/bootstrap|/luci-static/argon|g' feeds/luci/modules/luci-base/root/etc/config/luci
 		;;
 		esac
 	;;
