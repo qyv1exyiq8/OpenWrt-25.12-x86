@@ -10,6 +10,8 @@
 | 在线更新固件 | `AutoBuild_Features=true` → `Hyy2001X/AutoBuild-Packages` 的 `autoupdate` + `luci-app-autoupdate` |
 | AdGuardHome | `https://github.com/qyv1exyiq8/luci-app-adguardhome`（master） |
 | OpenClash | `https://github.com/vernesong/OpenClash`（master，并预置 `clash_meta` 内核） |
+| Harbor File | `https://github.com/destan19/luci-app-harbor-file`（main，内置 `zh_Hans` 中文） |
+| 镜像格式 | `CONFIG_GRUB_IMAGES=y` + `CONFIG_GRUB_EFI_IMAGES=y` 同次构建 BIOS `combined.img.gz` 与 EFI `combined-efi.img.gz`，发布名带 `-BIOS` / `-EFI` |
 | 界面与语言 | LuCI + 简体中文（`CONFIG_LUCI_LANG_zh_Hans=y`、`luci-i18n-*-zh-cn`） |
 | 主题 | `luci-theme-argon`（`https://github.com/jerrykuku/luci-theme-argon` master，已设为默认 `/luci-static/argon`） |
 | IPv6 | `CONFIG_IPV6=y`、`odhcpd-ipv6only`、`odhcp6c`、`luci-proto-ipv6`、`6in4`/`6rd`/`6to4` |

@@ -35,6 +35,12 @@ Firmware_Diy() {
 			# 将 OpenClash Meta 内核预置进固件
 			ClashDL x86_64 meta
 
+			# luci-app-harbor-file: https://github.com/destan19/luci-app-harbor-file
+			cd ${WORK}
+			git clone --depth 1 -b main https://github.com/destan19/luci-app-harbor-file /tmp/harbor-src
+			cp -a /tmp/harbor-src package/luci-app-harbor-file
+			rm -rf /tmp/harbor-src
+
 			# luci-theme-argon 主题并设为默认
 			cd ${WORK}
 			git clone --depth 1 -b master https://github.com/jerrykuku/luci-theme-argon /tmp/argon-src

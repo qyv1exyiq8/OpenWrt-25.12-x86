@@ -373,10 +373,18 @@ Process_Fw_Core() {
 	while [[ $1 ]];do
 		case "${TARGET_BOARD}" in
 		x86)
-			if [[ $1 =~ efi ]]
+			if [[ $1 =~ combined(-efi)?\.img(\.gz)?$ ]]
 			then
 				Fw=${AutoBuild_Fw/SHA256/$(Get_sha256 $1)}
 				Fw=${Fw/FORMAT/${Fw_Format}}
+				if [[ $1 =~ efi ]]
+				then
+					Fw=${Fw/.img.gz/-EFI.img.gz}
+					Fw=${Fw/.img/-EFI.img}
+				else
+					Fw=${Fw/.img.gz/-BIOS.img.gz}
+					Fw=${Fw/.img/-BIOS.img}
+				fi
 				if [[ -f $1 ]]
 				then
 					ECHO "Move x86 image [$1] to [${Fw}] ..."
