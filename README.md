@@ -15,6 +15,8 @@
 | 界面与语言 | LuCI + 简体中文（`CONFIG_LUCI_LANG_zh_Hans=y`、`luci-i18n-*-zh-cn`） |
 | 主题 | `luci-theme-argon`（`https://github.com/jerrykuku/luci-theme-argon` master，已设为默认 `/luci-static/argon`） |
 | IPv6 | `CONFIG_IPV6=y`、`odhcpd-ipv6only`、`odhcp6c`、`luci-proto-ipv6`、`6in4`/`6rd`/`6to4` |
+| 默认网络 | LAN `192.168.9.1/24`，WAN 物理网口 1（`eth0`）PPPoE 用户名 `039605681396` / 密码 `123456`，其余物理网口首次开机自动加入 `br-lan` |
+| DHCP 与 LAN IPv6 | 地址池 `192.168.9.122-192.168.9.222`（`start=122`、`limit=101`），LAN 关闭 IPv6（`ipv6=0`、`ra/dhcpv6/ndp=disabled`） |
 
 ## 编译
 

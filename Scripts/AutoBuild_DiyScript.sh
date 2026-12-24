@@ -6,7 +6,7 @@ Firmware_Diy_Core() {
 	Author=AUTO
 	Author_URL=AUTO
 	Default_Flag=AUTO
-	Default_IP="192.168.1.1"
+	Default_IP="192.168.9.1"
 	Default_Title="Powered by AutoBuild-Actions"
 	Short_Fw_Date=true
 	x86_Full_Images=false
@@ -48,6 +48,127 @@ Firmware_Diy() {
 			rm -rf /tmp/argon-src
 			sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
 			sed -i 's|/luci-static/bootstrap|/luci-static/argon|g' feeds/luci/modules/luci-base/root/etc/config/luci
+
+			# 默认网络：LAN 192.168.9.1/24、WAN(eth0=物理网口1) PPPoE、关闭 LAN IPv6
+			cat > ${BASE_FILES}/etc/config/network <<'NETWORK_EOF'
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option ula_prefix 'auto'
+
+config device 'br_lan'
+	option name 'br-lan'
+	option type 'bridge'
+	option ipv6 '0'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.9.1/24'
+	option netmask '255.255.255.0'
+	option ipv6 '0'
+
+config device 'eth0_dev'
+	option name 'eth0'
+	option ipv6 '0'
+
+config interface 'wan'
+	option device 'eth0'
+	option proto 'pppoe'
+	option username '039605681396'
+	option password '123456'
+	option ipv6 '1'
+	option peerdns '1'
+
+config interface 'wan6'
+	option device '@wan'
+	option proto 'dhcpv6'
+NETWORK_EOF
+
+			# DHCP 地址池 192.168.9.122-192.168.9.222，关闭 LAN 的 RA / DHCPv6 / NDP
+			cat > ${BASE_FILES}/etc/config/dhcp <<'DHCP_EOF'
+config dnsmasq
+	option domainneeded '1'
+	option localise_queries '1'
+	option rebind_protection '1'
+	option rebind_localhost '1'
+	option local '/lan/'
+	option domain 'lan'
+	option expandhosts '1'
+	option cachesize '1000'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option localservice '1'
+	option ednspacket_size '4096'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option start '122'
+	option limit '101'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option ra 'disabled'
+	option dhcpv6 'disabled'
+	option ndp 'disabled'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+config odhcpd 'odhcpd'
+	option maindhcp '0'
+	option leasefile '/tmp/hosts/odhcpd'
+	option leasetrigger '/usr/sbin/odhcpd-update'
+	option loglevel '4'
+DHCP_EOF
+
+			# 首次开机自动检测除 eth0 外的物理网口并加入 br-lan
+			cat > ${BASE_FILES}/etc/uci-defaults/99-custom-lan-ports <<'UCI_EOF'
+#!/bin/sh
+[ -f /etc/config/network ] || exit 0
+
+lan_ports=""
+for dev in /sys/class/net/eth*; do
+	[ -d "$dev" ] || continue
+	p="$(basename "$dev")"
+	[ "$p" = "eth0" ] && continue
+	[ -L "$dev/device" ] || continue
+	lan_ports="$lan_ports $p"
+done
+for dev in /sys/class/net/lan[0-9]*; do
+	[ -d "$dev" ] || continue
+	lan_ports="$lan_ports $(basename "$dev")"
+done
+
+if [ -n "$lan_ports" ]; then
+	uci -q delete network.br_lan.ports
+	for p in $lan_ports; do uci -q add_list network.br_lan.ports="$p"; done
+fi
+uci -q set network.lan.ipaddr='192.168.9.1/24'
+uci -q delete network.lan.ip6assign
+uci -q set network.lan.ipv6='0'
+uci -q set network.br_lan.ipv6='0'
+uci -q set network.wan.device='eth0'
+uci -q set network.wan.proto='pppoe'
+uci -q set network.wan.username='039605681396'
+uci -q set network.wan.password='123456'
+uci -q set network.wan6.device='@wan'
+uci -q set dhcp.lan.start='122'
+uci -q set dhcp.lan.limit='101'
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q set dhcp.lan.ndp='disabled'
+uci commit network
+uci commit dhcp
+rm -f /etc/uci-defaults/99-custom-lan-ports
+exit 0
+UCI_EOF
+			chmod 755 ${BASE_FILES}/etc/uci-defaults/99-custom-lan-ports
 		;;
 		esac
 	;;
