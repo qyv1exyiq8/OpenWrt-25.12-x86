@@ -30,6 +30,10 @@ Firmware_Diy() {
 			# OpenClash: https://github.com/vernesong/OpenClash
 			git clone --depth 1 -b master https://github.com/vernesong/OpenClash /tmp/openclash-src
 			cp -a /tmp/openclash-src/luci-app-openclash package/luci-app-openclash
+			# 用自定义配置覆盖 OpenClash 包默认 /etc/config/openclash
+			mkdir -p package/luci-app-openclash/root/etc/config
+			cp -f ${CustomFiles}/etc/config/openclash package/luci-app-openclash/root/etc/config/openclash
+			chmod 644 package/luci-app-openclash/root/etc/config/openclash
 			rm -rf /tmp/openclash-src
 
 			# 将 OpenClash Meta 内核预置进固件（core 分支现用 clash-linux-amd64.tar.gz）
