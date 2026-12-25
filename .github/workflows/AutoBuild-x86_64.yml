@@ -85,16 +85,14 @@ jobs:
       if: env.DELETE_USELESS_FILES == 'true' && !cancelled()
       uses: jlumbroso/free-disk-space@main
       with:
-        # this might remove tools that are actually needed,
-        # if set to "true" but frees about 6 GB
-        tool-cache: true
-        # all of these default to true, but feel free to set to
-        # "false" if necessary for your workflow
+        # 与下一步「🏗️ 初始化环境」的 apt purge 重复的两项关闭，
+        # 仅保留大头 rm -rf（可释放约 22GiB，耗时约 66s）
+        tool-cache: false
         android: true
         dotnet: true
         haskell: true
-        large-packages: true
-        swap-storage: true
+        large-packages: false
+        swap-storage: false
 
     - name: 🏗️ 初始化环境
       env:
