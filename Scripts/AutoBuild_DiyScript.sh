@@ -51,6 +51,12 @@ Firmware_Diy() {
 			cp -a /tmp/harbor-src package/luci-app-harbor-file
 			rm -rf /tmp/harbor-src
 
+			# luci-app-diskman: https://github.com/lisaac/luci-app-diskman
+			cd ${WORK}
+			git clone --depth 1 -b master https://github.com/lisaac/luci-app-diskman /tmp/diskman-src
+			cp -a /tmp/diskman-src/applications/luci-app-diskman package/luci-app-diskman
+			rm -rf /tmp/diskman-src
+
 			# luci-theme-argon 主题并设为默认
 			cd ${WORK}
 			git clone --depth 1 -b master https://github.com/jerrykuku/luci-theme-argon /tmp/argon-src
@@ -142,12 +148,18 @@ uci -q set dhcp.lan.ra='disabled'
 uci -q set dhcp.lan.dhcpv6='disabled'
 uci -q set dhcp.lan.ndp='disabled'
 uci -q set dhcp.wan.ignore='1'
+uci -q set dhcp.@dnsmasq[0].sequential_ip='1'
 uci -q delete dhcp.@dnsmasq[0].server
 uci -q add_list dhcp.@dnsmasq[0].server='127.0.0.1#5335'
 uci -q set dhcp.@dnsmasq[0].noresolv='1'
 uci -q set dhcp.@dnsmasq[0].localuse='1'
+uci -q set luci.diag=internal
+uci -q set luci.diag.dns='google.com'
+uci -q set luci.diag.ping='google.com'
+uci -q set luci.diag.route='google.com'
 uci commit network
 uci commit dhcp
+uci commit luci
 rm -f /etc/uci-defaults/99-custom-lan-ports
 exit 0
 UCI_EOF
