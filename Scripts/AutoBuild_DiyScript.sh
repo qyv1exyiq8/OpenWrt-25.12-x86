@@ -34,6 +34,10 @@ Firmware_Diy() {
 			mkdir -p package/luci-app-openclash/root/etc/config
 			cp -f ${CustomFiles}/etc/config/openclash package/luci-app-openclash/root/etc/config/openclash
 			chmod 644 package/luci-app-openclash/root/etc/config/openclash
+			# 订阅更新后移除代理组中的占位节点（127.0.0.1:80 等）
+			mkdir -p package/luci-app-openclash/root/etc/openclash/custom
+			cp -f ${CustomFiles}/etc/openclash/custom/openclash_custom_overwrite.sh package/luci-app-openclash/root/etc/openclash/custom/openclash_custom_overwrite.sh
+			chmod 755 package/luci-app-openclash/root/etc/openclash/custom/openclash_custom_overwrite.sh
 			rm -rf /tmp/openclash-src
 
 			# 将 OpenClash Meta 内核预置进固件（core 分支现用 clash-linux-amd64.tar.gz）
