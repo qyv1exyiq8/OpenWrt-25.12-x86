@@ -33,7 +33,7 @@ Firmware_Diy() {
 			rm -rf /tmp/openclash-src
 
 			# 将 OpenClash Meta 内核预置进固件（core 分支现用 clash-linux-amd64.tar.gz）
-			ClashDL amd64 meta
+			ClashDL amd64-compatible meta
 
 			# luci-app-harbor-file: https://github.com/destan19/luci-app-harbor-file
 			cd ${WORK}
