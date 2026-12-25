@@ -89,44 +89,9 @@ config interface 'wan6'
 	option proto 'dhcpv6'
 NETWORK_EOF
 
-			# DHCP 地址池 192.168.9.122-192.168.9.222，关闭 LAN 的 RA / DHCPv6 / NDP
-			cat > ${BASE_FILES}/etc/config/dhcp <<'DHCP_EOF'
-config dnsmasq
-	option domainneeded '1'
-	option localise_queries '1'
-	option rebind_protection '1'
-	option rebind_localhost '1'
-	option local '/lan/'
-	option domain 'lan'
-	option expandhosts '1'
-	option cachesize '1000'
-	option authoritative '1'
-	option readethers '1'
-	option leasefile '/tmp/dhcp.leases'
-	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
-	option localservice '1'
-	option ednspacket_size '4096'
-
-config dhcp 'lan'
-	option interface 'lan'
-	option start '122'
-	option limit '101'
-	option leasetime '12h'
-	option dhcpv4 'server'
-	option ra 'disabled'
-	option dhcpv6 'disabled'
-	option ndp 'disabled'
-
-config dhcp 'wan'
-	option interface 'wan'
-	option ignore '1'
-
-config odhcpd 'odhcpd'
-	option maindhcp '0'
-	option leasefile '/tmp/hosts/odhcpd'
-	option leasetrigger '/usr/sbin/odhcpd-update'
-	option loglevel '4'
-DHCP_EOF
+			# DHCP 由 dnsmasq-full 安装默认 /etc/config/dhcp，
+			# 地址池与 LAN IPv6 关闭在首次开机 uci-defaults 中修改，
+			# 避免 base-files 与 dnsmasq-full 的 conffile 冲突。
 
 			# 首次开机自动检测除 eth1 外的物理网口并加入 br-lan
 			cat > ${BASE_FILES}/etc/uci-defaults/99-custom-lan-ports <<'UCI_EOF'
@@ -161,9 +126,12 @@ uci -q set network.wan.password='123456'
 uci -q set network.wan6.device='@wan'
 uci -q set dhcp.lan.start='122'
 uci -q set dhcp.lan.limit='101'
+uci -q set dhcp.lan.leasetime='12h'
+uci -q set dhcp.lan.dhcpv4='server'
 uci -q set dhcp.lan.ra='disabled'
 uci -q set dhcp.lan.dhcpv6='disabled'
 uci -q set dhcp.lan.ndp='disabled'
+uci -q set dhcp.wan.ignore='1'
 uci commit network
 uci commit dhcp
 rm -f /etc/uci-defaults/99-custom-lan-ports
