@@ -22,11 +22,7 @@ Firmware_Diy() {
 	openwrt/openwrt:openwrt-25.12)
 		case "${TARGET_PROFILE}" in
 		x86_64)
-			# AdGuardHome: https://github.com/sirpdboy/luci-app-adguardhome
-			git clone --depth 1 -b main https://github.com/sirpdboy/luci-app-adguardhome /tmp/adguardhome-src
-			cp -a /tmp/adguardhome-src/luci-app-adguardhome package/luci-app-adguardhome
-			rm -rf /tmp/adguardhome-src
-
+			# AdGuardHome: 使用 OpenWrt 官方 feed 的 luci-app-adguardhome + adguardhome
 			# OpenClash: https://github.com/vernesong/OpenClash
 			git clone --depth 1 -b master https://github.com/vernesong/OpenClash /tmp/openclash-src
 			cp -a /tmp/openclash-src/luci-app-openclash package/luci-app-openclash
@@ -39,6 +35,12 @@ Firmware_Diy() {
 			cp -f ${CustomFiles}/etc/openclash/custom/openclash_custom_overwrite.sh package/luci-app-openclash/root/etc/openclash/custom/openclash_custom_overwrite.sh
 			chmod 755 package/luci-app-openclash/root/etc/openclash/custom/openclash_custom_overwrite.sh
 			rm -rf /tmp/openclash-src
+
+			# AdGuardHome 配置：预置到 rootfs，DNS 5335、Web 3000、上游 127.0.0.1:7874
+			mkdir -p ${BASE_FILES}/etc/adguardhome
+			cp -f ${CustomFiles}/etc/adguardhome/adguardhome.yaml ${BASE_FILES}/etc/adguardhome/adguardhome.yaml
+			chmod 700 ${BASE_FILES}/etc/adguardhome
+			chmod 600 ${BASE_FILES}/etc/adguardhome/adguardhome.yaml
 
 			# 将 OpenClash Meta 内核预置进固件（core 分支现用 clash-linux-amd64.tar.gz）
 			ClashDL amd64-compatible meta
@@ -140,6 +142,10 @@ uci -q set dhcp.lan.ra='disabled'
 uci -q set dhcp.lan.dhcpv6='disabled'
 uci -q set dhcp.lan.ndp='disabled'
 uci -q set dhcp.wan.ignore='1'
+uci -q delete dhcp.@dnsmasq[0].server
+uci -q add_list dhcp.@dnsmasq[0].server='127.0.0.1#5335'
+uci -q set dhcp.@dnsmasq[0].noresolv='1'
+uci -q set dhcp.@dnsmasq[0].localuse='1'
 uci commit network
 uci commit dhcp
 rm -f /etc/uci-defaults/99-custom-lan-ports
