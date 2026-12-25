@@ -22,8 +22,8 @@ Firmware_Diy() {
 	openwrt/openwrt:openwrt-25.12)
 		case "${TARGET_PROFILE}" in
 		x86_64)
-			# AdGuardHome: https://github.com/qyv1exyiq8/luci-app-adguardhome
-			git clone --depth 1 -b master https://github.com/qyv1exyiq8/luci-app-adguardhome /tmp/adguardhome-src
+			# AdGuardHome: https://github.com/sirpdboy/luci-app-adguardhome
+			git clone --depth 1 -b main https://github.com/sirpdboy/luci-app-adguardhome /tmp/adguardhome-src
 			cp -a /tmp/adguardhome-src/luci-app-adguardhome package/luci-app-adguardhome
 			rm -rf /tmp/adguardhome-src
 

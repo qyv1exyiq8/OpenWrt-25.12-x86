@@ -8,7 +8,7 @@
 | 配置文件 | `Configs/x86_64` |
 | 工作流 | `.github/workflows/AutoBuild-x86_64.yml` |
 | 在线更新固件 | `AutoBuild_Features=true` → `Hyy2001X/AutoBuild-Packages` 的 `autoupdate` + `luci-app-autoupdate` |
-| AdGuardHome | `https://github.com/qyv1exyiq8/luci-app-adguardhome`（master） |
+| AdGuardHome | `https://github.com/sirpdboy/luci-app-adguardhome`（main） |
 | OpenClash | `https://github.com/vernesong/OpenClash`（master，并预置 `clash_meta` 内核） |
 | Harbor File | `https://github.com/destan19/luci-app-harbor-file`（main，内置 `zh_Hans` 中文） |
 | 镜像格式 | `CONFIG_GRUB_IMAGES=y` + `CONFIG_GRUB_EFI_IMAGES=y` 同次构建 BIOS `combined.img.gz` 与 EFI `combined-efi.img.gz`，发布名带 `-BIOS` / `-EFI` |
