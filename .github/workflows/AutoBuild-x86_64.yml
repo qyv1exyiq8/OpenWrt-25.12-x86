@@ -241,10 +241,13 @@ jobs:
       if: env.CACHE_ACCELERATE == 'true'
       uses: actions/cache@v4
       with:
-        path: ~/.ccache
-        key: ccache-${{ runner.os }}-${{ hashFiles('Configs/x86_64') }}-${{ github.run_id }}
+        # OpenWrt rules.mk: CCACHE_DIR 默认 $(TOPDIR)/.ccache，即 openwrt/.ccache
+        path: openwrt/.ccache
+        # 按型号（CONFIG_FILE，如 x86_64）共用：同型号恢复同一组缓存；
+        # run_id 让每次构建后保存新快照，restore-keys 按型号前缀取最新
+        key: ccache-${{ env.CONFIG_FILE }}-${{ github.run_id }}
         restore-keys: |
-          ccache-${{ runner.os }}-${{ hashFiles('Configs/x86_64') }}-
+          ccache-${{ env.CONFIG_FILE }}-
 
     - name: 📥 预下载依赖
       run: |
