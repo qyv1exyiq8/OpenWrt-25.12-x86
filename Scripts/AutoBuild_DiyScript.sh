@@ -8,7 +8,8 @@ Firmware_Diy_Core() {
 	Default_Flag=AUTO
 	Default_IP="192.168.9.1"
 	Default_Title="Powered by AutoBuild-Actions"
-	Short_Fw_Date=true
+	# 保留 Compile_Date 的时分，同一天多次编译才能被 AutoUpdate 识别为新版本
+	Short_Fw_Date=false
 	x86_Full_Images=false
 	Fw_MFormat=AUTO
 	Regex_Skip="packages|buildinfo|sha256sums|manifest|kernel|rootfs|factory|itb|profile|ext4|json"
