@@ -215,6 +215,7 @@ jobs:
         cd openwrt
         ./scripts/feeds update -a
         ./scripts/feeds install -a
+        echo "WRT_HASH=$(git -C openwrt log -1 --pretty=format:'%h')" >> "$GITHUB_ENV"
 
     - name: 🛠️ 运行DIY脚本
       run: |
@@ -239,17 +240,23 @@ jobs:
       uses: mxschmitt/action-tmate@v3
       timeout-minutes: 30
 
-    - name: 💾 缓存工具链
+    - name: 💾 缓存工具链与编译缓存
       if: env.CACHE_ACCELERATE == 'true'
       uses: actions/cache@v4
       with:
         # OpenWrt rules.mk: CCACHE_DIR 默认 $(TOPDIR)/.ccache，即 openwrt/.ccache
-        path: openwrt/.ccache
-        # 按型号（CONFIG_FILE，如 x86_64）共用：同型号恢复同一组缓存；
-        # run_id 让每次构建后保存新快照，restore-keys 按型号前缀取最新
-        key: ccache-${{ env.CONFIG_FILE }}-${{ github.run_id }}
+        path: |
+          openwrt/.ccache
+          openwrt/dl
+          openwrt/staging_dir/host
+          openwrt/staging_dir/toolchain-*
+          /home/runner/.cache/go-build
+          /home/runner/go/pkg/mod
+        # 确定性 key：源码/config 不变时精确命中，actions/cache 跳过上传，不产生新条目
+        key: buildcache-${{ env.CONFIG_FILE }}-${{ env.WRT_HASH }}-${{ hashFiles('Configs/x86_64', 'Scripts/AutoBuild_DiyScript.sh') }}
         restore-keys: |
-          ccache-${{ env.CONFIG_FILE }}-
+          buildcache-${{ env.CONFIG_FILE }}-${{ env.WRT_HASH }}-
+          buildcache-${{ env.CONFIG_FILE }}-
 
     - name: 📥 预下载依赖
       run: |
@@ -260,7 +267,13 @@ jobs:
 
     - name: 🔨 编译OpenWrt
       id: compile
+      env:
+        CCACHE_COMPILERCHECK: content
+        CCACHE_DIR: /workdir/openwrt/.ccache
+        GOCACHE: /home/runner/.cache/go-build
+        GOPATH: /home/runner/go
       run: |
+        ccache -M 6G
         cd openwrt
         make -j$(nproc) || make -j1 V=s
         [ "$?" == 0 ] && echo "Compile_Result=true" >> $GITHUB_ENV || echo "Compile_Result=false" >> $GITHUB_ENV
@@ -356,18 +369,18 @@ jobs:
       actions: write
       contents: read
     steps:
-      - name: 🧹 删除旧 ccache
+      - name: 🧹 删除旧 buildcache
         continue-on-error: true
         if: env.CACHE_ACCELERATE == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh api "repos/${{ github.repository }}/actions/caches?per_page=100" \
-            --jq '.actions_caches | map(select(.key | startswith("ccache-${{ env.CONFIG_FILE }}-"))) | sort_by(.created_at) | reverse | .[1:] | .[].id' \
+            --jq '.actions_caches | map(select(.key | startswith("buildcache-${{ env.CONFIG_FILE }}-") or startswith("ccache-${{ env.CONFIG_FILE }}-"))) | sort_by(.created_at) | reverse | .[1:] | .[].id' \
             > "$RUNNER_TEMP/old-cache-ids.txt"
           while IFS= read -r id; do
             [ -z "$id" ] && continue
             echo "delete old cache: $id"
             gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id" || true
           done < "$RUNNER_TEMP/old-cache-ids.txt"
-          echo "old ccache removed"
+          echo "old buildcache removed"
