@@ -286,6 +286,17 @@ jobs:
         name: ${{ env.CONFIG_FILE }}_bin_${{ env.Compile_Date }}
         path: openwrt/bin
 
+    - name: 🗂️ 记录旧 Release 资产
+      if: env.UPLOAD_RELEASES == 'true' && steps.compile.outcome == 'success' && !cancelled()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/release"
+        : > "$RUNNER_TEMP/release/old-assets.txt"
+        gh api "repos/${{ github.repository }}/releases/tags/AutoUpdate" \
+          --jq '.assets[].id' >> "$RUNNER_TEMP/release/old-assets.txt" 2>/dev/null || true
+        echo "old release assets: $(wc -l < "$RUNNER_TEMP/release/old-assets.txt")"
+
     - name: 🚀 发布固件到Release
       uses: svenstaro/upload-release-action@v2
       if: env.UPLOAD_RELEASES == 'true' && steps.compile.outcome == 'success' && !cancelled()
@@ -310,6 +321,22 @@ jobs:
         file_glob: true
         tag: AutoUpdate
         overwrite: true
+
+    - name: 🧹 删除旧 Release 资产
+      if: env.UPLOAD_RELEASES == 'true' && steps.compile.outcome == 'success' && !cancelled()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        if [ ! -f "$RUNNER_TEMP/release/old-assets.txt" ]; then
+          echo "no old asset list; skip"
+          exit 0
+        fi
+        while IFS= read -r id; do
+          [ -z "$id" ] && continue
+          echo "delete old asset: $id"
+          gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id" || true
+        done < "$RUNNER_TEMP/release/old-assets.txt"
+        echo "old release assets removed"
 
     - name: 🗑️ 清理旧工作流
       continue-on-error: true
