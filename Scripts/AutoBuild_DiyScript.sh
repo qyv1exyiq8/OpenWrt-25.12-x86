@@ -39,7 +39,7 @@ Firmware_Diy() {
 			rm -rf /tmp/openclash-src
 
 			# AdGuardHome: 下载 GitHub Releases 最新预编译二进制，跳过 Go 源码编译
-			AGH_TAG="$(curl -fsSL --retry 3 https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
+			AGH_TAG="$(curl -fsSL --retry 3 https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest | sed -n 's/.*"tag_name":[[:space:]]*"v\?\([^"]*\)".*/\1/p')"
 			AGH_TAG="${AGH_TAG#v}"
 			[ -n "${AGH_TAG}" ] || { echo "::error::获取 AdGuardHome 最新版本失败"; exit 1; }
 			ECHO "AdGuardHome 最新版本: v${AGH_TAG}"
