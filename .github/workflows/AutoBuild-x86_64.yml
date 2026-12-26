@@ -347,3 +347,26 @@ jobs:
           repository: ${{ github.repository }}
           retain_days: 3
           keep_minimum_runs: 0
+
+  CleanupCaches:
+    needs: Compile
+    if: needs.Compile.result == 'success'
+    runs-on: ubuntu-22.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 🧹 删除旧 ccache
+        if: env.CACHE_ACCELERATE == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/caches?per_page=100" \
+            --jq '.actions_caches | map(select(.key | startswith("ccache-${{ env.CONFIG_FILE }}-"))) | sort_by(.created_at) | reverse | .[1:] | .[].id' \
+            > "$RUNNER_TEMP/old-cache-ids.txt"
+          while IFS= read -r id; do
+            [ -z "$id" ] && continue
+            echo "delete old cache: $id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id" || true
+          done < "$RUNNER_TEMP/old-cache-ids.txt"
+          echo "old ccache removed"
