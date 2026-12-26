@@ -357,6 +357,7 @@ jobs:
       contents: read
     steps:
       - name: 🧹 删除旧 ccache
+        continue-on-error: true
         if: env.CACHE_ACCELERATE == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
