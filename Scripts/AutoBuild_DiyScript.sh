@@ -38,6 +38,86 @@ Firmware_Diy() {
 			chmod 755 package/luci-app-openclash/root/etc/openclash/custom/openclash_custom_overwrite.sh
 			rm -rf /tmp/openclash-src
 
+			# AdGuardHome: 下载 GitHub Releases 最新预编译二进制，跳过 Go 源码编译
+			AGH_TAG="$(curl -fsSL --retry 3 https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
+			AGH_TAG="${AGH_TAG#v}"
+			[ -n "${AGH_TAG}" ] || { echo "::error::获取 AdGuardHome 最新版本失败"; exit 1; }
+			ECHO "AdGuardHome 最新版本: v${AGH_TAG}"
+			cat > feeds/packages/net/adguardhome/Makefile <<'AGH_EOF'
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=adguardhome
+PKG_VERSION:=__AGH_VERSION__
+PKG_RELEASE:=1
+PKG_LICENSE:=GPL-3.0-only
+PKG_MAINTAINER:=George Sapkin <george@sapk.in>
+
+AGH_BASE_URL:=https://github.com/AdguardTeam/AdGuardHome/releases/download/v$(PKG_VERSION)
+
+include $(INCLUDE_DIR)/package.mk
+
+define Package/adguardhome
+  SECTION:=net
+  CATEGORY:=Network
+  TITLE:=Network-wide ads and trackers blocking DNS server
+  URL:=https://github.com/AdguardTeam/AdGuardHome
+  DEPENDS:=+ca-bundle
+  USERID:=adguardhome=853:adguardhome=853
+endef
+
+define Package/adguardhome/conffiles
+/etc/adguardhome/adguardhome.yaml
+/etc/config/adguardhome
+endef
+
+define Package/adguardhome/description
+  Free and open source, powerful network-wide ads and trackers blocking DNS server.
+endef
+
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	curl -fsSL --retry 3 "$(AGH_BASE_URL)/AdGuardHome_linux_amd64.tar.gz" \
+		-o "$(PKG_BUILD_DIR)/AdGuardHome_linux_amd64.tar.gz"
+	curl -fsSL --retry 3 "$(AGH_BASE_URL)/checksums.txt" \
+		-o "$(PKG_BUILD_DIR)/checksums.txt"
+	grep 'AdGuardHome_linux_amd64.tar.gz' "$(PKG_BUILD_DIR)/checksums.txt" \
+		| (cd "$(PKG_BUILD_DIR)" && sha256sum -c -)
+	tar -xzf "$(PKG_BUILD_DIR)/AdGuardHome_linux_amd64.tar.gz" \
+		-C "$(PKG_BUILD_DIR)" AdGuardHome/AdGuardHome
+endef
+
+define Build/Compile
+endef
+
+define Package/adguardhome/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/AdGuardHome/AdGuardHome $(1)/usr/bin/AdGuardHome
+	$(INSTALL_DIR) $(1)/etc/capabilities
+	$(INSTALL_CONF) ./files/adguardhome.json $(1)/etc/capabilities/adguardhome.json
+	$(INSTALL_DIR) $(1)/etc/config
+	$(INSTALL_CONF) ./files/adguardhome.conf $(1)/etc/config/adguardhome
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) ./files/adguardhome.init $(1)/etc/init.d/adguardhome
+	$(INSTALL_DIR) $(1)/etc/sysctl.d
+	$(INSTALL_CONF) ./files/adguardhome.sysctl $(1)/etc/sysctl.d/50-adguardhome.conf
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/adguardhome.defaults $(1)/etc/uci-defaults/adguardhome
+endef
+
+define Package/adguardhome/postinst
+#!/bin/sh
+[ -z "$${IPKG_INSTROOT}" ] || exit 0
+[ "$${PKG_UPGRADE}" = "1" ] || exit 0
+service adguardhome enabled || exit 0
+echo 'Restarting AdGuard Home...'
+service adguardhome restart
+exit 0
+endef
+
+$(eval $(call BuildPackage,adguardhome))
+AGH_EOF
+			sed -i "s#__AGH_VERSION__#${AGH_TAG}#" feeds/packages/net/adguardhome/Makefile
+
 			# AdGuardHome 配置：预置到 rootfs，DNS 5335、Web 3000、上游 127.0.0.1:7874
 			mkdir -p ${BASE_FILES}/etc/adguardhome
 			cp -f ${CustomFiles}/etc/adguardhome/adguardhome.yaml ${BASE_FILES}/etc/adguardhome/adguardhome.yaml
