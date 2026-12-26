@@ -12,7 +12,8 @@ Firmware_Diy_Core() {
 	Short_Fw_Date=false
 	x86_Full_Images=false
 	Fw_MFormat=AUTO
-	Regex_Skip="packages|buildinfo|sha256sums|manifest|kernel|rootfs|factory|itb|profile|ext4|json"
+	# 只发布 UEFI 镜像；跳过 BIOS 的 combined.img(.gz)，避免 AutoUpdate 按 updated_at 选错启动方式
+	Regex_Skip="packages|buildinfo|sha256sums|manifest|kernel|rootfs|factory|itb|profile|ext4|json|combined\.img(\.gz)?$"
 	AutoBuild_Features=true
 	AutoBuild_Features_Patch=false
 	AutoBuild_Features_Kconfig=false
