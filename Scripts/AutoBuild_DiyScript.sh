@@ -59,13 +59,16 @@ Firmware_Diy() {
 			cp -a /tmp/diskman-src/applications/luci-app-diskman package/luci-app-diskman
 			rm -rf /tmp/diskman-src
 
-			# luci-theme-argon 主题并设为默认
+			# MaoFan 主题与仪表盘，并设为默认主题
 			cd ${WORK}
-			git clone --depth 1 -b master https://github.com/jerrykuku/luci-theme-argon /tmp/argon-src
-			cp -a /tmp/argon-src package/luci-theme-argon
-			rm -rf /tmp/argon-src
-			sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
-			sed -i 's|/luci-static/bootstrap|/luci-static/argon|g' feeds/luci/modules/luci-base/root/etc/config/luci
+			git clone --depth 1 -b main https://github.com/huladabang/luci-theme-maofan /tmp/maofan-src
+			cp -a /tmp/maofan-src/packages/luci-theme-maofan package/
+			cp -a /tmp/maofan-src/packages/luci-app-maofan package/
+			cp -a /tmp/maofan-src/packages/maofan-data package/
+			cp -a /tmp/maofan-src/packages/maofan-stun package/
+			rm -rf /tmp/maofan-src
+			sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
+			sed -i 's|/luci-static/bootstrap|/luci-static/maofan|g' feeds/luci/modules/luci-base/root/etc/config/luci
 
 			# 默认网络：LAN 192.168.9.1/24、WAN(eth1=物理网口1) PPPoE、关闭 LAN IPv6
 			mkdir -p ${BASE_FILES}/etc/config
